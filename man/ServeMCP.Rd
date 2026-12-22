@@ -26,17 +26,17 @@ registered actions remain available as tested recipes through \code{run_action};
 sclet's skills are served as resources and through \code{read_skill}.
 }
 \details{
-Configure the client to launch \verb{Rscript -e 'sclet::ServeMCP()'}.
+Configure the client to launch \verb{Rscript -e 'sclet.ai::ServeMCP()'}.
 }
 \examples{
 \dontrun{
 # In the agent's MCP configuration:
 #   command: Rscript
-#   args: ["-e", "sclet::ServeMCP()"]
+#   args: ["-e", "sclet.ai::ServeMCP()"]
 # Use a real .rds path from your own project, or make a small one:
 #   sce_path <- tempfile(fileext = ".rds")
 #   saveRDS(scuttle::mockSCE(), sce_path)
-#   sclet::ServeMCP(c(sce = sce_path))
+#   sclet.ai::ServeMCP(c(sce = sce_path))
 }
 }
 \seealso{

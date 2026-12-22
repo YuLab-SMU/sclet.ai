@@ -1049,7 +1049,7 @@ sclet_mcp_server <- function(objects = list()) {
 #' registered actions remain available as tested recipes through `run_action`;
 #' sclet's skills are served as resources and through `read_skill`.
 #'
-#' Configure the client to launch `Rscript -e 'sclet::ServeMCP()'`.
+#' Configure the client to launch `Rscript -e 'sclet.ai::ServeMCP()'`.
 #'
 #' @param objects Named list of `SingleCellExperiment` objects to start with,
 #'   or a named character vector of `.rds` paths.
@@ -1060,11 +1060,11 @@ sclet_mcp_server <- function(objects = list()) {
 #' \dontrun{
 #' # In the agent's MCP configuration:
 #' #   command: Rscript
-#' #   args: ["-e", "sclet::ServeMCP()"]
+#' #   args: ["-e", "sclet.ai::ServeMCP()"]
 #' # Use a real .rds path from your own project, or make a small one:
 #' #   sce_path <- tempfile(fileext = ".rds")
 #' #   saveRDS(scuttle::mockSCE(), sce_path)
-#' #   sclet::ServeMCP(c(sce = sce_path))
+#' #   sclet.ai::ServeMCP(c(sce = sce_path))
 #' }
 #' @export
 ServeMCP <- function(objects = list()) {

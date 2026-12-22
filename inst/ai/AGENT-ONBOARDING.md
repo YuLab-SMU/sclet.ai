@@ -1,19 +1,19 @@
 # sclet external-agent onboarding
 
-This is the only setup note you need to drive the R package **sclet** from an external agent. It was produced by `sclet::ai_instruction()`. Do not read the whole README or book to get started.
+This is the only setup note you need to drive the R package **sclet** from an external agent. It was produced by `sclet.ai::ai_instruction()`. Do not read the whole README or book to get started.
 
 You do **not** need an LLM provider key just to drive sclet from an agent. The agent is the planner; sclet validates and records the work.
 
 The one sentence a user needs to give you is:
 
 ```text
-Run sclet::ai_instruction() and follow the path it prints.
+Run sclet.ai::ai_instruction() and follow the path it prints.
 ```
 
 ## 1. Write the shipped skills into the project
 
 ```r
-sclet::WriteAISkills(".sclet/skills", overwrite = TRUE)
+sclet.ai::WriteAISkills(".sclet/skills", overwrite = TRUE)
 ```
 
 This writes four skills: `sclet-driver`, `sclet-analysis`, `sclet-claims`, `sclet-provenance`. Read `sclet-driver` first. Depending on the agent, skills are discovered from `.claude/skills/`, `AGENTS.md`, or `.cursor/rules/`; `WriteAISkills()` prints the layout. If your agent only reads a prompt file, paste the path to `.sclet/skills/sclet-driver/SKILL.md` into the prompt.
@@ -21,7 +21,7 @@ This writes four skills: `sclet-driver`, `sclet-analysis`, `sclet-claims`, `scle
 ## 2. Tell the agent that this project uses sclet
 
 ```r
-sclet::WriteAIAgentInstructions(".")
+sclet.ai::WriteAIAgentInstructions(".")
 ```
 
 This writes a managed block into `AGENTS.md` and `CLAUDE.md`. It says not to fall back to an ad-hoc Seurat/scanpy pipeline and gives the first calls in order. Re-running updates the block between its markers; it does not overwrite the rest of the file.
@@ -31,7 +31,7 @@ This writes a managed block into `AGENTS.md` and `CLAUDE.md`. It says not to fal
 Register this command with your MCP client as the sclet server:
 
 ```text
-Rscript -e 'sclet::ServeMCP()'
+Rscript -e 'sclet.ai::ServeMCP()'
 ```
 
 No provider key is needed for the server itself. The session holds the `SingleCellExperiment` objects; `load_object` / `list_objects` put an object in that session. Skills written in step 1 are also reachable through the `list_skills` / `read_skill` MCP tools.

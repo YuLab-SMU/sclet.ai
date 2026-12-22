@@ -29,13 +29,13 @@ description: >
 ## First choice: the MCP server
 
 If the `sclet` MCP server is connected (the client launches
-`Rscript -e 'sclet::ServeMCP()'`), use it. It holds a resident R session and
+`Rscript -e 'sclet.ai::ServeMCP()'`), use it. It holds a resident R session and
 does not limit what you can do: `run_r` runs any R code, with any package. What
 it adds is the record: every call is written into the ledger of each object it
 changes -- the code, the `params` you declare, the object diff (cells and genes
 before and after, columns, assays, reductions), printed output and time.
 
-- If the user asks you to set up sclet, have them run `sclet::ai_instruction()`
+- If the user asks you to set up sclet, have them run `sclet.ai::ai_instruction()`
   first and follow the single path it prints. It points to the shipped
   onboarding note for skills and MCP registration.
 - `?sclet-ai-loop` is the compact contract for the loop below; `?sclet-recipes`

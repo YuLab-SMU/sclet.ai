@@ -103,7 +103,7 @@ WriteAIAgentInstructions <- function(dir = ".", files = c("AGENTS.md", "CLAUDE.m
             paste0("No such directory: ", dir))
     }
     block <- c(
-        "<!-- sclet:begin (written by sclet::WriteAIAgentInstructions(); edit outside the markers) -->",
+        "<!-- sclet:begin (written by sclet.ai::WriteAIAgentInstructions(); edit outside the markers) -->",
         "## Single-cell analysis in this project",
         "",
         "This project analyses single-cell data with the R package **sclet**",
@@ -120,7 +120,7 @@ WriteAIAgentInstructions <- function(dir = ".", files = c("AGENTS.md", "CLAUDE.m
             "/sclet-driver/SKILL.md`, then `", skills_dir, "/sclet-analysis/SKILL.md`."),
         "- The preferred MCP loop is `next_steps -> result_data/plot -> run_action",
         "  (or run_r) -> check_analysis -> report`; these are the `[core]` tools.",
-        "- If the `sclet` MCP server is connected (`Rscript -e 'sclet::ServeMCP()'`),",
+        "- If the `sclet` MCP server is connected (`Rscript -e 'sclet.ai::ServeMCP()'`),",
         "  work through it. Choose the execution route by scope: `run_action` for",
         "  one registered recipe (validated), `run_r` for arbitrary R code (recorded",
         "  but not validated), and `ExecuteAIPlan` for a multi-step plan. Prefer the",
@@ -146,8 +146,18 @@ WriteAIAgentInstructions <- function(dir = ".", files = c("AGENTS.md", "CLAUDE.m
         begin <- grep("^<!-- sclet:begin", existing)
         end <- grep("^<!-- sclet:end -->", existing)
         out <- if (length(begin) && length(end) && begin[[1L]] < end[[1L]]) {
+            # Use the LAST end marker: a previous run of this function could
+            # leave more than one (the old seq.int bug counted down when the
+            # marker was the final line), and everything from the first one
+            # onward is managed block anyway.
+            last_end <- end[[length(end)]]
+            tail <- if (last_end < length(existing)) {
+                existing[seq.int(last_end + 1L, length(existing))]
+            } else {
+                character()
+            }
             c(existing[seq_len(begin[[1L]] - 1L)], block,
-                existing[seq.int(end[[1L]] + 1L, length(existing))])
+                tail)
         } else {
             c(existing, if (length(existing) && nzchar(existing[[length(existing)]])) "", block)
         }
