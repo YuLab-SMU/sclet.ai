@@ -1,0 +1,43 @@
+Package: sclet.ai
+Title: The Optional AI Layer for sclet
+Version: 1.3.0.001
+Authors@R: c(
+    person(given = "Guangchuang", family = "Yu", email = "guangchuangyu@gmail.com", role  = c("aut", "cre"), comment = c(ORCID = "0000-0002-6485-8781"))
+    )
+Description: Planning, execution, reporting, skills and MCP serving for the
+    sclet single-cell toolkit. Turns the analysis state that sclet records into
+    validated, step-wise plans; executes them against the evidence ledger; and
+    renders the report. Split out of 'sclet' so that installing the toolkit does
+    not install an AI stack: this package is optional, and with it absent
+    'sclet' still records, reads and reports its own analyses, with an empty
+    action catalogue.
+License: Artistic-2.0
+Encoding: UTF-8
+Imports:
+    sclet,
+    digest,
+    Matrix,
+    methods,
+    S4Vectors,
+    SingleCellExperiment,
+    SummarizedExperiment
+Suggests:
+    aisdk,
+    aisdk.mcp,
+    jsonlite,
+    testthat (>= 3.0.0),
+    callr,
+    scuttle,
+    SpatialExperiment,
+    yulab.utils,
+    basilisk,
+    celda,
+    celldex,
+    decontX,
+    harmony,
+    infercnv,
+    limma,
+    zellkonverter
+Roxygen: list(markdown = TRUE)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
