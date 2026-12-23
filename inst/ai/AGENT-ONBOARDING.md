@@ -62,7 +62,7 @@ Setup is complete when: `.sclet/skills/sclet-driver/SKILL.md` exists, `AGENTS.md
 
 If the user wants sclet's own model-backed entry points (`scletAI()`, `NextAI()`), install the optional `aisdk` package and set a provider key. This is **not** required for the external-agent/MCP path above.
 
-## 6. Where to go deeper
+## 7. Where to go deeper
 
 - `?sclet-ai-loop` — the five-tool contract.
 - `?sclet-recipes` — goal -> first function -> readiness gate -> result accessor.

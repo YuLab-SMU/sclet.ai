@@ -88,9 +88,6 @@ GetAIAgentPayload <- function(
         surface <- list(previous_round = previous,
             status = if (is.null(previous)) "first_round"
                      else as.character(previous$status %||% "unknown"))
-        if (is.null(previous)) {
-            # `status` (not `note`: `note` is on the privacy deny list).
-        }
     } else if (identical(what, "registry")) {
         # The agent needs the full contract, not a clipped catalog: types,
         # enums, output schema and side-effect flags decide which action it may

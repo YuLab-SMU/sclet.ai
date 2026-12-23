@@ -31,7 +31,6 @@ sclet_mcp_new_session <- function(objects = list()) {
     # one then fails with "sclet.rdb is corrupt" at an unrelated call. Pin the
     # version and say what happened instead (2026-12-06).
     session$version <- as.character(utils::packageVersion("sclet"))
-    session$project_dir <- session$project_dir %||% NULL
     session
 }
 
@@ -514,16 +513,7 @@ sclet_mcp_tools <- function(session) {
             "Step 3 of the bootstrap: list sclet's skills. Read sclet-driver first, then sclet-analysis, before planning; they carry stage order, traps, calibration and which decisions belong to the user.",
             none(), function(args) {
                 paste(vapply(AISkills(), function(s) {
-                    text <- readLines(system.file("skills", s, "SKILL.md", package = "sclet"),
-                        warn = FALSE)
-                    # The first sentence of the frontmatter description.
-                    start <- grep("^description:", text)
-                    desc <- if (length(start)) {
-                        body <- text[seq.int(start[[1L]] + 1L, min(length(text), start[[1L]] + 6L))]
-                        body <- trimws(body[!grepl("^---", body)])
-                        sub("([.]).*$", "\\1", paste(body, collapse = " "))
-                    } else ""
-                    paste0("- ", s, ": ", desc)
+                    paste0("- ", s, ": ", ReadAISkill(s)$description)
                 }, ""), collapse = "\n")
             }),
         tool("read_skill", "Step 3-4 of the bootstrap: read one sclet skill in full. Start with sclet-driver, then sclet-analysis.",
@@ -910,6 +900,7 @@ sclet_mcp_tools <- function(session) {
                 # drop every action result at the MCP boundary (2026-12-11).
                 payload <- lapply(ex$results, function(r) {
                     list(id = r$id, action = r$action, status = r$status,
+                        error = r$error %||% NULL,
                         params = r$params %||% list(),
                         output = r$output %||% list(),
                         record_ids = r$record_ids %||% character(),
@@ -920,7 +911,9 @@ sclet_mcp_tools <- function(session) {
                     sprintf("status: %s%s", ex$status,
                         if (preview) " (dry run; nothing changed)" else ""),
                     vapply(ex$results, function(r) {
-                        sprintf("- %s %s %s", r$id, r$action, r$status)
+                        sprintf("- %s %s %s%s", r$id, r$action, r$status,
+                            if (is.null(r$error)) "" else
+                                paste0(": ", paste(r$error, collapse = " ")))
                     }, ""),
                     "results_json:",
                     jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null")

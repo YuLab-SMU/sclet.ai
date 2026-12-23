@@ -8,7 +8,7 @@
 No return value: this page documents the choice between functions.
 }
 \description{
-sclet exports several functions that reach a language model, and they are not
+sclet.ai exports several functions that reach a language model, and they are not
 interchangeable: each has one main job, and most of the apparent overlap is
 only that several of them \emph{look} like "ask the AI something about my
 object". This page is the map. Pick by what you already have and what you

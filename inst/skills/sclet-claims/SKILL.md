@@ -31,7 +31,7 @@ to single-cell data.
 | `observed`/`measured` | a structural fact read off the object | "the object has", "is recorded as" | the fact is on the object |
 | `associated` | a statistical association between variables | "is associated with", "differs between" | >= 1 independent evidence line |
 | `consistent_with` | evidence supports a specific biological reading | "is consistent with", "suggests" | >= 2 independent evidence lines |
-| `causal` | mechanism | — | **never produced by the AI** |
+| `causal` | mechanism | (none) | **never produced by the AI** |
 
 `causal` is banned outright: a single-cell analysis does not establish
 mechanism, and the system refuses rather than downgrades it. If an

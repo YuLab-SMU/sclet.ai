@@ -19,6 +19,9 @@
 ..sclet <- sclet::sclet_internals()
 ..sclet_names <- names(..sclet)
 for (..n in ..sclet_names) {
+    if (!is.function(..sclet[[..n]])) {
+        stop("sclet_internals() entry '", ..n, "' is not a function.", call. = FALSE)
+    }
     assign(..n, ..sclet[[..n]])
 }
 rm(..sclet, ..sclet_names, ..n)

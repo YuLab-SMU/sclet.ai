@@ -57,7 +57,7 @@ sclet_copilot <- function(sce, question, model = NULL, structured_output = TRUE,
         .sclet_copilot_state$warned <- TRUE
         .Deprecated(
             new = "AskAI",
-            package = "sclet",
+            package = "sclet.ai",
             msg = paste(
                 "`sclet_copilot()` is deprecated; use `AskAI(sce, question)`,",
                 "which it now forwards to. This message is shown once per session."
@@ -118,7 +118,7 @@ AuditAnalysisChain <- function(
         .sclet_audit_chain_state$warned <- TRUE
         .Deprecated(
             new = "AIAuditAnalysisChain",
-            package = "sclet",
+            package = "sclet.ai",
             msg = paste(
                 "`AuditAnalysisChain()` is deprecated; use `AIAuditAnalysisChain(sce, features)`,",
                 "which it now forwards to (it returns the full result; this wrapper keeps",

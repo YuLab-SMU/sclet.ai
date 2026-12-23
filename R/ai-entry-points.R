@@ -1,6 +1,6 @@
 #' Choosing an AI entry point
 #'
-#' sclet exports several functions that reach a language model, and they are not
+#' sclet.ai exports several functions that reach a language model, and they are not
 #' interchangeable: each has one main job, and most of the apparent overlap is
 #' only that several of them *look* like "ask the AI something about my
 #' object". This page is the map. Pick by what you already have and what you

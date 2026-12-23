@@ -9,7 +9,8 @@ description: >
   SingleCellExperiment object handed to the agent for analysis. Without this
   skill an agent writes ad-hoc Seurat/scanpy code; with it, the agent writes a
   plan sclet validates and records.
-  How an external AI agent drives sclet WITHOUT any AI package configured:
+  How an external AI agent drives sclet with no aisdk or model configured
+  (the `sclet.ai` layer itself is required):
   read the shipped analysis skills, write the plan as an R list, validate it
   with ValidateAIPlan(), execute with ExecuteAIPlan() or RunAIPlan(), then
   read the ledger and evidence back and report with calibrated claim
@@ -19,12 +20,12 @@ description: >
   never re-plans mid-run, so each round is a fresh plan the caller starts),
   and what must never be done (executing unvalidated, inventing action
   names, claiming results without ledger evidence). Use when the agent runs
-  sclet from R on the user's behalf, when sclet.ai.call / aisdk is absent
-  or deliberately unused, or when asked to analyse a SingleCellExperiment
-  object through sclet's registered actions.
+  sclet from R on the user's behalf with no aisdk or model configured
+  (the `sclet.ai` layer itself is required), or when asked to analyse a
+  SingleCellExperiment object through sclet's registered actions.
 ---
 
-# Driving sclet as an external agent (no aisdk required)
+# Driving sclet as an external agent (no aisdk or model configured)
 
 ## First choice: the MCP server
 
@@ -40,7 +41,7 @@ before and after, columns, assays, reductions), printed output and time.
   onboarding note for skills and MCP registration.
 - `?sclet-ai-loop` is the compact contract for the loop below; `?sclet-recipes`
   maps a user goal to the first function and its readiness gate.
-- Preferred MCP loop: **(1)** `next_steps` to decide the next move — it prints
+- Preferred MCP loop: **(1)** `next_steps` to decide the next move; it prints
   a `Recommended actions now:` shortlist, so use those action names before
   scanning `list_actions`; **(2)** `result_data` or `plot` to inspect the
   current state, **(3)** `run_action` for a tested recipe (or `run_r` when no
@@ -51,9 +52,9 @@ before and after, columns, assays, reductions), printed output and time.
 - Use `result_data(what = "de")` instead of guessing a getter; a missing result
   says which `Run*()` to call. For a plot, call `plot` to get the right
   `Plot(sce, what = ...)` line, then render it with `run_r`.
-- `Next(sce)` is deterministic and offline by design (the five-minute path
+- `sclet::Next(sce)` is deterministic and offline by design (the five-minute path
   needs no API key). To get a model's *interpretation* of the navigator, use
-  `NextAI(sce, question = "...")`: it reuses `Next()`'s structured result and
+  `NextAI(sce, question = "...")`: it reuses `sclet::Next()`'s structured result and
   the configured provider, executes nothing, and keeps the deterministic
   result in `$navigation`. Do not fold AI into `Next()` itself.
 - `read_skill("sclet-analysis")` for the stage order, the calibration and the
@@ -73,11 +74,12 @@ connected.
 
 
 sclet's planning model (`AIPlanAnalysis`) needs the `aisdk` package and an
-API key, because it asks a provider to write the plan. **Everything else is
-plain R.** If you are the agent, YOU are the planner: read these skills,
-write the plan yourself, and let sclet validate and execute it under the
-same guardrails a built-in model would face. The package must be installed
-(`library(sclet)`); the plan functions do not touch the network.
+API key, because it asks a provider to write the plan. **Everything else in
+the `sclet.ai` layer is plain R.** If you are the agent, YOU are the planner:
+read these skills, write the plan yourself, and let `sclet.ai` validate and
+execute it under the same guardrails a built-in model would face. The
+`sclet.ai` AI layer (and core `sclet`) must be installed
+(`library(sclet.ai)`); the plan functions do not touch the network.
 
 ## The contract, in one paragraph
 
@@ -94,7 +96,7 @@ first attempt.
 ## The workflow
 
 ```r
-library(sclet)
+library(sclet.ai)
 
 # 1. What can run on THIS object? The registry is object-aware: actions
 #    whose prerequisites the object cannot meet are listed with reasons.
@@ -110,9 +112,9 @@ guidelines <- ReadAISkill("sclet-analysis")$body
 # 3. Write the plan. Every action name must be a verbatim registry key;
 #    every parameter a real value of the declared type; every reference
 #    ${step_id.output.field} backed by depends_on.
-plan <- new_sclet_ai_plan(
+plan <- sclet::new_sclet_ai_plan(
     task = "pbmc_markers",
-    context_fingerprint = GetAnalysisLedger(sce)$fingerprint,
+    context_fingerprint = sclet::GetAnalysisLedger(sce)$fingerprint,
     actions = list(
         list(id = "s1", action = "normalize_data"),
         list(id = "s2", action = "find_variable_features",
@@ -147,7 +149,7 @@ executed <- ExecuteAIPlan(sce, plan, registry = reg,
 # 6. Read the object and the ledger, then report at the evidence's level.
 executed$status                       # "completed" / "completed_with_errors"
 executed$results                      # per-step status and output summaries
-GetAnalysisLedger(executed$object)    # the full audit trail
+sclet::GetAnalysisLedger(executed$object)    # the full audit trail
 ```
 
 `RunAIPlan(sce, plan, reg, dry_run = FALSE, confirm = TRUE)` collapses
@@ -190,7 +192,7 @@ Two rules when resuming:
 - **Reference records, not past steps.** A plan may only reference steps of
   ITS OWN plan; `${old_plan_step.output.detest_id}` across a save/load
   boundary is refused (`depends on unknown step(s)`). Read what is on the
-  object (`GetAnalysisLedger(sce)`, or the state records) and name the
+  object (`sclet::GetAnalysisLedger(sce)`, or the state records) and name the
   record id literally: `detest_id = "markers"`.
 - **Re-validate every time.** The fingerprint binds the plan to the object
   state it was validated against, which is exactly what makes the
@@ -211,7 +213,7 @@ SEQUENCE of rounds, and starting each round is your decision:
 
 ```r
 # one round: plan against this state, validate, execute
-ledger <- GetAnalysisLedger(sce)   # the records to plan from, and the fingerprint to bind
+ledger <- sclet::GetAnalysisLedger(sce)   # the records to plan from, and the fingerprint to bind
 plan <- ...                 # written for THIS state, or AIPlanAnalysis(sce, goal = goal)
 validation <- ValidateAIPlan(plan, object = sce, registry = reg)
 if (!isTRUE(validation$valid)) stop(paste(validation$errors, collapse = "\n"))
@@ -316,7 +318,7 @@ The next round is planned from **this report plus
 When the report's self-check FAILS (unresolved citations, or a claim level
 that does not re-derive), do not carry that round's findings into the next
 plan as settled facts. Report the discrepancy, or fix the record with
-`RecordAIEvidence(replace = TRUE)` if the numbers are known to be right.
+`sclet::RecordAIEvidence(replace = TRUE)` if the numbers are known to be right.
 `RunAIAnalysis()` now does this for you: it renders by default
 (`render_report = TRUE`) and sets `report$verification_status` plus
 `report$continue_blocked` when the check fails or the execution did not
@@ -344,9 +346,9 @@ round's progression judge has nothing to compare against.
 
 Evidence nodes are reachable in two forms, and they are not interchangeable:
 
-- `GetAnalysisLedger(object, include_artifacts = TRUE)$state_records$ai_evidence[[id]]$summary`
-  -- the ledger form, wrapped in `summary`;
-- `sclet_ai_evidence_get_all(object)[[id]]` (internal) -- the bare node, with
+- `sclet::GetAnalysisLedger(object, include_artifacts = TRUE)$state_records$ai_evidence[[id]]$summary`
+   -- the ledger form, wrapped in `summary`;
+- `sclet:::sclet_ai_evidence_get_all(object)[[id]]` (internal) -- the bare node, with
   `values` at the top level.
 
 Picking the wrong one yields `NULL` silently, which reads like "no evidence"

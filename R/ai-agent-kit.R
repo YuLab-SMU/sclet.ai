@@ -32,6 +32,13 @@ WriteAISkills <- function(dir = NULL, skills = AISkills(), overwrite = FALSE) {
         sclet_ai_error("sclet_ai_skills_unwritable",
             "`dir` must be a single directory path or NULL.")
     }
+    if (!dir.exists(dir)) {
+        dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+    }
+    if (!dir.exists(dir) || file.access(dir, 2L) != 0L) {
+        sclet_ai_error("sclet_ai_skills_unwritable",
+            paste0("Cannot create or write to directory: ", dir))
+    }
     skills <- as.character(skills)
     unknown <- setdiff(skills, AISkills())
     if (length(unknown)) {
@@ -45,15 +52,23 @@ WriteAISkills <- function(dir = NULL, skills = AISkills(), overwrite = FALSE) {
         if (!nzchar(source_path) || !file.exists(source_path)) {
             sclet_ai_error("sclet_ai_skills_unwritable",
                 paste0("The installed package does not ship the skill ", shQuote(skill),
-                    "; reinstall sclet."))
+                    "; reinstall sclet.ai."))
         }
         target_dir <- file.path(dir, skill)
-        dir.create(target_dir, recursive = TRUE, showWarnings = FALSE)
+        if (!dir.exists(target_dir)) {
+            dir.create(target_dir, recursive = TRUE, showWarnings = FALSE)
+        }
+        if (!dir.exists(target_dir)) {
+            sclet_ai_error("sclet_ai_skills_unwritable",
+                paste0("Cannot create skill directory: ", target_dir))
+        }
         target <- file.path(target_dir, "SKILL.md")
         if (file.exists(target) && !isTRUE(overwrite)) {
             message("keeping existing ", target, " (pass overwrite = TRUE to replace)")
+        } else if (!isTRUE(file.copy(source_path, target, overwrite = TRUE))) {
+            sclet_ai_error("sclet_ai_skills_unwritable",
+                paste0("Cannot write skill file: ", target))
         } else {
-            file.copy(source_path, target, overwrite = TRUE)
             written <- c(written, target)
         }
     }
@@ -102,6 +117,24 @@ WriteAIAgentInstructions <- function(dir = ".", files = c("AGENTS.md", "CLAUDE.m
         sclet_ai_error("sclet_ai_instructions_unwritable",
             paste0("No such directory: ", dir))
     }
+    if (file.access(dir, 2L) != 0L) {
+        sclet_ai_error("sclet_ai_instructions_unwritable",
+            paste0("Cannot write to directory: ", dir))
+    }
+    if (!is.character(files) || !length(files) || anyNA(files) ||
+        any(grepl("[/\\\\]", files)) ||
+        any(grepl("..", files, fixed = TRUE)) || any(!nzchar(files)) ||
+        any(dir.exists(file.path(dir, files)))) {
+        sclet_ai_error("sclet_ai_instructions_unwritable",
+            paste0("`files` must be a non-empty character vector of plain file names ",
+                "(no path separators, '..', or directories)."))
+    }
+    if (!is.character(skills_dir) || length(skills_dir) != 1L ||
+        is.na(skills_dir) || !nzchar(skills_dir)) {
+        sclet_ai_error("sclet_ai_instructions_unwritable",
+            "`skills_dir` must be a single non-empty directory path.")
+    }
+    skills_dir <- sub("/+$", "", skills_dir)
     block <- c(
         "<!-- sclet:begin (written by sclet.ai::WriteAIAgentInstructions(); edit outside the markers) -->",
         "## Single-cell analysis in this project",
@@ -161,7 +194,10 @@ WriteAIAgentInstructions <- function(dir = ".", files = c("AGENTS.md", "CLAUDE.m
         } else {
             c(existing, if (length(existing) && nzchar(existing[[length(existing)]])) "", block)
         }
-        writeLines(out, path)
+        tryCatch(writeLines(out, path), error = function(e) {
+            sclet_ai_error("sclet_ai_instructions_unwritable",
+                paste0("Cannot write to ", path, ": ", conditionMessage(e)))
+        })
         written <- c(written, path)
     }
     message("Wrote the sclet block into: ", paste(written, collapse = ", "))
