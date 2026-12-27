@@ -227,8 +227,6 @@ sclet_ai_registry_trajectory_velocity_fate <- function(object, include) {
                     reduction = params$reduction %||% "PCA",
                     cluster_key = cluster_key,
                     velocity_id = params$velocity_id,
-                    backend = params$backend %||% "pywork",
-                    python = params$python,
                     name = name
                 )
                 # The output schema only requires that *some* trajectory
@@ -266,8 +264,6 @@ sclet_ai_registry_trajectory_velocity_fate <- function(object, include) {
                 reduction = "character",
                 cluster_key = "character",
                 velocity_id = "character",
-                backend = "character",
-                python = "character",
                 name = "character"
             ),
             prerequisites = function(object, params, planned = NULL) {
