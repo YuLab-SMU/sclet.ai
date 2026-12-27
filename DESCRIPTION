@@ -30,7 +30,7 @@ Suggests:
     scuttle,
     SpatialExperiment,
     yulab.utils,
-    basilisk,
+    pywork,
     celda,
     celldex,
     decontX,

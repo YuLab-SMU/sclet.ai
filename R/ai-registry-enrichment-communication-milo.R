@@ -385,12 +385,12 @@ sclet_ai_registry_enrichment_communication_milo <- function(object, include) {
                         "expression_source_missing: run_cci needs an expression assay and this object has none."
                     )
                 }
-                required_packages <- c(CellChat = "CellChat", CellPhoneDB = "basilisk",
+                required_packages <- c(CellChat = "CellChat", CellPhoneDB = "pywork",
                     NicheNet = "nichenetr")
                 if (identical(method, "CellPhoneDB")) {
                     # CellPhoneDB is the one engine that crosses into Python.
-                    missing_bridge <- c("reticulate", "basilisk")[
-                        !vapply(c("reticulate", "basilisk"),
+                    missing_bridge <- c("pywork")[
+                        !vapply(c("pywork"),
                             base::requireNamespace, logical(1L), quietly = TRUE)]
                     if (length(missing_bridge)) {
                         return(paste0(

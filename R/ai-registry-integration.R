@@ -137,8 +137,8 @@ sclet_ai_registry_integration <- function(object, include) {
                     }
                 }
                 if (identical(method, "scVI")) {
-                    if (!requireNamespace("basilisk", quietly = TRUE)) {
-                        return("optional_package_missing: basilisk is required for method scVI")
+                    if (!requireNamespace("pywork", quietly = TRUE)) {
+                        return("optional_package_missing: pywork is required for method scVI")
                     }
                     if (!requireNamespace("zellkonverter", quietly = TRUE)) {
                         return("optional_package_missing: zellkonverter is required for method scVI")

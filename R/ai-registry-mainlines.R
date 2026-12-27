@@ -735,8 +735,8 @@ sclet_ai_registry_mainlines <- function(object, include) {
                 output_dir = "character"
             ),
             prerequisites = function(object, params, planned = NULL) {
-                if (!base::requireNamespace("basilisk", quietly = TRUE)) {
-                    return("optional_package_missing: basilisk is required for run_scenic (the Python environment)")
+                if (!base::requireNamespace("pywork", quietly = TRUE)) {
+                    return("optional_package_missing: pywork is required for run_scenic")
                 }
                 assay_use <- params$assay_use %||% "counts"
                 if (!as.character(assay_use)[[1L]] %in% SummarizedExperiment::assayNames(object)) {
@@ -838,8 +838,8 @@ sclet_ai_registry_mainlines <- function(object, include) {
                 reduction = "character"
             ),
             prerequisites = function(object, params, planned = NULL) {
-                if (!base::requireNamespace("basilisk", quietly = TRUE)) {
-                    return("optional_package_missing: basilisk is required for run_in_silico_perturbation (the Python environment)")
+                if (!base::requireNamespace("pywork", quietly = TRUE)) {
+                    return("optional_package_missing: pywork is required for run_in_silico_perturbation")
                 }
                 if (!"counts" %in% SummarizedExperiment::assayNames(object)) {
                     return("counts_assay_missing: run_in_silico_perturbation requires a counts assay")

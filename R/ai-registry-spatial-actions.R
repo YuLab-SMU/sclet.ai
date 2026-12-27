@@ -24,7 +24,7 @@ sclet_ai_registry_spatial_actions <- function(object, include) {
                 "evidence node (common genes, abundance columns, spot count). The",
                 "reference and the reference's group column are supplied by the caller;",
                 "this action never chooses a reference. It runs a Python model through",
-                "basilisk and it is computationally intensive."
+                "pywork and it is computationally intensive."
             ),
             handler = function(object, params) {
                 name <- params$name %||% "spatial_deconv"
@@ -64,8 +64,8 @@ sclet_ai_registry_spatial_actions <- function(object, include) {
                 name = "character"
             ),
             prerequisites = function(object, params, planned = NULL) {
-                if (!base::requireNamespace("basilisk", quietly = TRUE)) {
-                    return("optional_package_missing: basilisk is required for run_spatial_deconvolution (the Python environment)")
+                if (!base::requireNamespace("pywork", quietly = TRUE)) {
+                    return("optional_package_missing: pywork is required for run_spatial_deconvolution")
                 }
                 if (!inherits(params$sce_ref, "SingleCellExperiment")) {
                     return("reference_missing: run_spatial_deconvolution needs `sce_ref`, a scRNA-seq reference SingleCellExperiment")

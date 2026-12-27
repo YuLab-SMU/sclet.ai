@@ -227,7 +227,7 @@ sclet_ai_registry_trajectory_velocity_fate <- function(object, include) {
                     reduction = params$reduction %||% "PCA",
                     cluster_key = cluster_key,
                     velocity_id = params$velocity_id,
-                    backend = params$backend %||% "basilisk",
+                    backend = params$backend %||% "pywork",
                     python = params$python,
                     name = name
                 )
@@ -327,13 +327,8 @@ sclet_ai_registry_trajectory_velocity_fate <- function(object, include) {
                         "Available reductions: ", paste(available, collapse = ", ")
                     ))
                 }
-                if (!base::requireNamespace("reticulate", quietly = TRUE)) {
-                    return("fate_backend_unavailable: reticulate is required for run_fate_analysis; install via install.packages('reticulate')")
-                }
-                backend <- params$backend %||% "basilisk"
-                if (identical(backend, "basilisk") &&
-                    !base::requireNamespace("basilisk", quietly = TRUE)) {
-                    return("optional_package_missing: basilisk is required for backend 'basilisk'; install via BiocManager::install('basilisk')")
+                if (!base::requireNamespace("pywork", quietly = TRUE)) {
+                    return("fate_backend_unavailable: pywork is required for run_fate_analysis; install via install.packages('pywork')")
                 }
                 TRUE
             },
@@ -559,8 +554,8 @@ sclet_ai_registry_trajectory_velocity_fate <- function(object, include) {
                 if (!grn_ok) {
                     return("grn_invalid: `grn` must be a prior network as a matrix/Matrix (targets x regulators, with dimnames) or a data.frame with target/regulator(/weight) columns")
                 }
-                if (!base::requireNamespace("basilisk", quietly = TRUE)) {
-                    return("optional_package_missing: basilisk is required for run_regvelo")
+                if (!base::requireNamespace("pywork", quietly = TRUE)) {
+                    return("optional_package_missing: pywork is required for run_regvelo")
                 }
                 planned_reductions <- as.character((planned %||% list())$reductions %||% character())
                 reduction <- params$reduction

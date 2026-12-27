@@ -1,5 +1,11 @@
 # sclet.ai 1.3.1
 
+## Changed -- Python actions route through pywork
+
+- Readiness checks and the CellRank fate action now require `pywork` instead of
+  `basilisk`/`reticulate`, and the default fate backend is `"pywork"`, matching
+  sclet's switch to pywork as its sole Python engine.
+
 ## Fixed
 
 - **`list_skills` returns real skill descriptions.** It read the skills from
