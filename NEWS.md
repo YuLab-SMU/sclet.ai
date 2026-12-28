@@ -2,6 +2,10 @@
 
 ## Changed -- Python actions route through pywork
 
+- README no longer claims `sclet.backends` is needed for Python-backed
+  methods.
+
+
 - Readiness checks and the CellRank fate action now require `pywork` instead of
   `basilisk`/`reticulate`, and the default fate backend is `"pywork"`, matching
   sclet's switch to pywork as its sole Python engine.

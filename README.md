@@ -17,4 +17,4 @@ This installs core `sclet` too. Core owns the `SingleCellExperiment` state, ledg
 
 ## Optional dependencies
 
-`aisdk` is only needed for model-bound calls (`AIPlanAnalysis`, `scletAI`, `NextAI`, `AskAI`); the external-agent path needs no provider key. `sclet.backends` is only needed for Python-backed methods (SCENIC, CellRank, scVI). `GetAnalysisLedger(sce)$available_actions` is 0 with core `sclet` alone and 41 with this package — the 41 planner-visible actions out of the 54 in `AIDefaultExecutionRegistry()`; the ledger works with either.
+`aisdk` is only needed for model-bound calls (`AIPlanAnalysis`, `scletAI`, `NextAI`, `AskAI`); the external-agent path needs no provider key. `pywork` is the sole engine for Python-backed methods (SCENIC, CellRank, scVI); `sclet.backends` is no longer needed. `GetAnalysisLedger(sce)$available_actions` is 0 with core `sclet` alone and 41 with this package — the 41 planner-visible actions out of the 54 in `AIDefaultExecutionRegistry()`; the ledger works with either.
